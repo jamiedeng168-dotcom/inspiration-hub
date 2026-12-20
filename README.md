@@ -6,8 +6,8 @@
 
 ## 在线访问
 
-- **线上地址**：TODO（Vercel 部署后填写）
-- **Git 仓库**：TODO（GitHub 地址，push 后填写）
+- **线上地址**：【部署后填写】
+- **Git 仓库**：https://github.com/jamiedeng168-dotcom/inspiration-hub
 - **演示账号**：`demo / demo123456`
 - **健康检查**：`/health`
 
