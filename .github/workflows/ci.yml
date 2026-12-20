@@ -44,12 +44,19 @@ jobs:
     needs: ci
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Deploy
+        if: env.VERCEL_TOKEN != ''
         run: npx vercel deploy --prod --yes --token=${{ secrets.VERCEL_TOKEN }}
         env:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+      - name: Notice (secrets not configured yet)
+        if: env.VERCEL_TOKEN == ''
+        run: echo "VERCEL_TOKEN 未配置，跳过部署（配置 secrets 后自动恢复部署）"
