@@ -6,10 +6,10 @@
 
 ## 在线访问
 
-- **线上地址**：【部署后填写】
+- **线上地址**：https://inspiration-hub-55530.app.workbuddy.host/?sharecode=F7DOVWUKNH
 - **Git 仓库**：https://github.com/jamiedeng168-dotcom/inspiration-hub
 - **演示账号**：`demo / demo123456`
-- **健康检查**：`/health`
+- **健康检查**：`https://inspiration-hub-55530.app.workbuddy.host/api/health?sharecode=F7DOVWUKNH`
 
 ## 功能
 
@@ -20,7 +20,7 @@
 
 ## 技术栈
 
-Next.js 14 (App Router) · Prisma ORM · PostgreSQL · Vercel · GitHub Actions · DeepSeek API
+Next.js 14 (App Router) · Prisma ORM · SQLite · WorkBuddy 应用发布（sites 沙箱） · GitHub Actions · DeepSeek API
 
 ## 本地启动
 
@@ -35,7 +35,8 @@ npm test                    # 运行自动化测试
 
 ## 部署说明
 
-主分支（main）push 后由 GitHub Actions 自动执行：安装依赖 → lint → 测试 → 构建 → 部署到 Vercel。流水线任一步骤失败则阻断发布。详见 `.github/workflows/ci.yml`。
+- **线上运行**：通过 WorkBuddy 应用发布（sites 沙箱，Node 单端口 + SQLite）上线——上传源码后在沙箱执行 `npm install → prisma generate → prisma db push → npm run seed → npm run build`，以 `next start` 监听 `PORT`。分享链接需携带 `sharecode` 访问。
+- **CI 质量门**：push / PR 触发 GitHub Actions（`.github/workflows/ci.yml`）：安装依赖 → prisma generate → lint → 测试（9 条）→ 构建；`deploy` job 通过 `needs: ci` 依赖质量门（已内置，配置 `VERCEL_TOKEN` 等 Secrets 后可启用 Vercel 自动部署；本次因 Vercel 手机验证受阻未配置，仅输出跳过提示）。任一步骤失败即阻断。
 
 ## 目录约定
 
