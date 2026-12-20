@@ -42,13 +42,20 @@ describe("AI 润色接口兜底（未配置真实 Key 时走降级路径）", ()
   });
 
   it("AI 服务不可用时返回 503 与降级文案（不抛 500，不伪造 AI 结果）", async () => {
-    const resp = await polish(
-      jsonReq("http://localhost/api/ai/polish", { content: "风把夏天的噪音都吹走了", style: "正式" }, { cookie })
-    );
-    expect(resp.status).toBe(503);
-    const data = (await resp.json()) as { result: string; degraded: boolean };
-    expect(data.degraded).toBe(true);
-    expect(data.result).toContain("AI 服务暂时不可用");
+    // 显式模拟“未配置 API Key”的环境，避免本机 .env 中的真实 Key 干扰降级路径测试
+    const savedKey = process.env.DEEPSEEK_API_KEY;
+    process.env.DEEPSEEK_API_KEY = "";
+    try {
+      const resp = await polish(
+        jsonReq("http://localhost/api/ai/polish", { content: "风把夏天的噪音都吹走了", style: "正式" }, { cookie })
+      );
+      expect(resp.status).toBe(503);
+      const data = (await resp.json()) as { result: string; degraded: boolean };
+      expect(data.degraded).toBe(true);
+      expect(data.result).toContain("AI 服务暂时不可用");
+    } finally {
+      process.env.DEEPSEEK_API_KEY = savedKey;
+    }
   });
 });
 
