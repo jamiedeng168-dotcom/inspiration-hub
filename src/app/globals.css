@@ -1,0 +1,111 @@
+:root {
+  --primary: #4f46e5;
+  --primary-light: #eef2ff;
+  --danger: #dc2626;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --card: #ffffff;
+  --bg: #f8fafc;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+.container { max-width: 960px; margin: 0 auto; padding: 24px 16px; }
+
+header.app-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px;
+}
+header.app-header h1 { font-size: 22px; color: var(--primary); }
+header.app-header .user-box { display: flex; align-items: center; gap: 10px; color: var(--muted); }
+
+.btn {
+  border: none; border-radius: 8px; padding: 8px 16px; cursor: pointer;
+  font-size: 14px; background: var(--primary); color: #fff;
+}
+.btn:hover { opacity: 0.9; }
+.btn.secondary { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+.btn.small { padding: 4px 10px; font-size: 12px; border-radius: 6px; }
+.btn.danger { background: #fff; color: var(--danger); border: 1px solid var(--danger); }
+
+.auth-panel {
+  max-width: 380px; margin: 60px auto; background: var(--card);
+  border: 1px solid var(--border); border-radius: 12px; padding: 32px;
+}
+.auth-panel h2 { margin-bottom: 16px; text-align: center; }
+.auth-panel input {
+  width: 100%; padding: 10px 12px; margin-bottom: 12px;
+  border: 1px solid var(--border); border-radius: 8px; font-size: 14px;
+}
+.auth-panel .switch { text-align: center; font-size: 13px; color: var(--primary); cursor: pointer; margin-top: 8px; }
+.auth-panel .btn { width: 100%; }
+
+.toolbar {
+  display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap;
+}
+.toolbar input[type="text"], .toolbar select {
+  padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px;
+}
+.toolbar input[type="text"] { flex: 1; min-width: 200px; }
+
+.new-card-form {
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 16px; margin-bottom: 20px;
+}
+.new-card-form input, .new-card-form textarea {
+  width: 100%; padding: 10px 12px; margin-bottom: 10px;
+  border: 1px solid var(--border); border-radius: 8px; font-size: 14px;
+  font-family: inherit;
+}
+.new-card-form textarea { min-height: 80px; resize: vertical; }
+
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 16px; display: flex; flex-direction: column; gap: 8px;
+}
+.card h3 { font-size: 16px; }
+.card .content { font-size: 13px; color: var(--muted); white-space: pre-wrap; flex: 1; }
+.card .meta { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+.card .tag-chip {
+  background: var(--primary-light); color: var(--primary);
+  padding: 2px 8px; border-radius: 10px; font-size: 12px;
+}
+.card .style-chip { background: #f0fdf4; color: #16a34a; padding: 2px 8px; border-radius: 10px; font-size: 12px; }
+.card .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.polish-box {
+  border-top: 1px dashed var(--border); padding-top: 8px; margin-top: 4px;
+}
+.polish-box select { padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; }
+.polish-result {
+  background: var(--primary-light); border-radius: 8px; padding: 8px 10px;
+  font-size: 13px; margin-top: 6px; white-space: pre-wrap;
+}
+.polish-result.degraded { background: #fef2f2; color: var(--danger); }
+
+.msg-banner {
+  padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 14px;
+}
+.msg-banner.error { background: #fef2f2; color: var(--danger); }
+.msg-banner.info { background: #eff6ff; color: #2563eb; }
+
+.empty-tip { text-align: center; color: var(--muted); padding: 40px 0; }
+
+.error-page {
+  min-height: 60vh; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 12px;
+}
+.error-page h1 { font-size: 64px; color: var(--primary); }
+.error-page a, .error-page button {
+  color: var(--primary); cursor: pointer; font-size: 15px; text-decoration: none;
+  border: none; background: none;
+}
