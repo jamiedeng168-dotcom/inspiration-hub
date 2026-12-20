@@ -18,7 +18,7 @@ describe("认证：注册 / 登录", () => {
         body: JSON.stringify({ username: `alice_${unique}`, password: "pass123456" }),
       })
     );
-    expect(reg.status).toBe(201);
+    expect(reg.status).toBe(200); // CI 失败演练：故意写错的断言
 
     // 2. 重复注册 400
     const dup = await register(
