@@ -1,0 +1,27 @@
+# Render Blueprint —— 「灵感集」生产部署配置
+# 用法：Render 控制台 New + → Blueprint → 选择本仓库 → Apply
+# 说明：autoDeploy 关闭，部署由 GitHub Actions 在 CI（lint/test/build）全部通过后调用 Deploy Hook 触发，
+#      流水线失败即阻断发布，保证「主分支自动部署」只发生在质量门通过之后。
+services:
+  - type: web
+    name: inspiration-hub
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    autoDeploy: false
+    buildCommand: npm ci --include=dev && npx prisma generate && npm run build
+    startCommand: npx prisma db push --skip-generate && npm run seed && npx next start -p $PORT -H 0.0.0.0
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 20.18.0
+      # SQLite 文件库（Render 实例内持久化文件；启动时自动建表 + 幂等种子数据）
+      - key: DATABASE_URL
+        value: file:./dev.db
+      # JWT 签名密钥由 Render 自动生成随机值，不进仓库
+      - key: JWT_SECRET
+        generateValue: true
+      # DeepSeek Key 在首次 Apply 时于控制台填写（sync:false 表示不写入仓库，仅存在平台环境变量中）
+      - key: DEEPSEEK_API_KEY
+        sync: false

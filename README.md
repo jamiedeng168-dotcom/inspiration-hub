@@ -36,7 +36,8 @@ npm test                    # 运行自动化测试
 ## 部署说明
 
 - **线上运行**：通过 WorkBuddy 应用发布（sites 沙箱，Node 单端口 + SQLite）上线——上传源码后在沙箱执行 `npm install → prisma generate → prisma db push → npm run seed → npm run build`，以 `next start` 监听 `PORT`。分享链接需携带 `sharecode` 访问。
-- **CI 质量门**：push / PR 触发 GitHub Actions（`.github/workflows/ci.yml`）：安装依赖 → prisma generate → lint → 测试（9 条）→ 构建；`deploy` job 通过 `needs: ci` 依赖质量门（已内置，配置 `VERCEL_TOKEN` 等 Secrets 后可启用 Vercel 自动部署；本次因 Vercel 手机验证受阻未配置，仅输出跳过提示）。任一步骤失败即阻断。
+- **CI/CD 自动部署（GitHub Actions → Render）**：仓库根目录 `render.yaml` 定义 Render Web Service（Node + SQLite，`autoDeploy: false`）。每次 push 到 `main` 且 `ci`（lint/测试/构建）通过后，`deploy` job 调用 `RENDER_DEPLOY_HOOK` 触发部署，并轮询 `RENDER_APP_URL/api/health` 直到返回的 `commit` 等于本次 `GITHUB_SHA` 才判定上线成功；CI 失败则不会触发部署。需在仓库 Secrets 配置 `RENDER_DEPLOY_HOOK` 与 `RENDER_APP_URL`。
+- **CI 质量门**：push / PR 触发 GitHub Actions（`.github/workflows/ci.yml`）：安装依赖 → prisma generate → lint → 测试（9 条）→ 构建。任一步骤失败即阻断后续部署。
 
 ## 目录约定
 

@@ -40,23 +40,43 @@ jobs:
           DEEPSEEK_API_KEY: ""
 
   deploy:
-    name: Deploy to Vercel (main only)
+    name: Deploy to Render (main only)
     needs: ci
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
-    env:
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Deploy
-        if: env.VERCEL_TOKEN != ''
-        run: npx vercel deploy --prod --yes --token=${{ secrets.VERCEL_TOKEN }}
+      - name: Trigger Render deploy hook
         env:
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK" ]; then
+            echo "::warning::RENDER_DEPLOY_HOOK 未配置，跳过自动部署（在仓库 Settings → Secrets 配置后生效）"
+            echo "SKIPPED=true" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          echo "触发 Render 部署..."
+          curl -fsS -X POST "$RENDER_DEPLOY_HOOK" || curl -fsS "$RENDER_DEPLOY_HOOK"
+          echo "Deploy Hook 已触发"
 
-      - name: Notice (secrets not configured yet)
-        if: env.VERCEL_TOKEN == ''
-        run: echo "VERCEL_TOKEN 未配置，跳过部署（配置 secrets 后自动恢复部署）"
+      - name: Wait until new commit is live (/api/health commit == GITHUB_SHA)
+        if: env.SKIPPED != 'true'
+        env:
+          APP_URL: ${{ secrets.RENDER_APP_URL }}
+        run: |
+          if [ -z "$APP_URL" ]; then
+            echo "::warning::RENDER_APP_URL 未配置，跳过上线校验"
+            exit 0
+          fi
+          app="${APP_URL%/}"
+          for i in $(seq 1 40); do
+            code=$(curl -s -o /tmp/health.json -w "%{http_code}" --max-time 20 "$app/api/health" || true)
+            body=$(cat /tmp/health.json 2>/dev/null || true)
+            echo "[$i/40] HTTP $code $body"
+            if [ "$code" = "200" ] && echo "$body" | grep -q "\"commit\":\"$GITHUB_SHA\""; then
+              echo "新版本已上线并通过健康检查：$app"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::等待新版本上线超时（约 10 分钟）"
+          exit 1
