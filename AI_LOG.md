@@ -32,6 +32,16 @@
 - **我的处理**：采纳结构；润色成功后让 AI 直接回写卡片内容（PUT 更新 content），失败时仅显示降级提示不覆盖原文——这是我自己补充的产品逻辑，AI 初版只弹窗显示结果。
 - **决策原因**：润色失败时保留原文更安全，符合"失败不破坏数据"原则。
 
+## 第 4 轮 —— CI 自动部署接线（Render Deploy Hook）
+
+- **时间**：2026-12-21 晚
+- **背景**：Vercel 登录被手机号风控封锁，线上先由 WorkBuddy 应用发布（sites 沙箱）上线；随后要把「主分支自动部署」真正接进 CI。
+- **我的提示词（摘要）**：
+  > Vercel 走不通了，把 GitHub Actions 自动部署改成平台无关方案：用 Render Blueprint（render.yaml，autoDeploy 关掉，只允许 CI 触发）、/api/health 返回 commit、deploy job 在 ci 通过后调 RENDER_DEPLOY_HOOK 触发部署，并轮询 /api/health 直到返回的 commit 等于本次 GITHUB_SHA 才算上线成功。
+- **AI 输出概要**：render.yaml（Node 20 / 新加坡免费实例 / 构建与启动命令 / JWT_SECRET 自动生成 / DEEPSEEK_API_KEY 由平台填写）、重写后的 deploy job、/api/health 新增 commit 字段（读 RENDER_GIT_COMMIT）。
+- **我的处理**：采纳整体方案，并补充两点要求——①健康检查必须比对 commit，否则部署过程中旧实例仍返回 200 会被误判成「新版本已上线」；②autoDeploy 必须关闭，避免 Render 绕过 CI 质量门直接发布。另把启动命令写成 `prisma db push && npm run seed && next start`，保证实例冷启动时表结构与演示账号自动就绪。
+- **决策原因**：Deploy Hook 让部署动作完全发生在 CI 流水线内（ci → deploy 串行，失败阻断），换平台也不用改流水线逻辑；commit 校验让「部署成功」有可验证的客观依据。
+
 ---
 
 ## AI 翻车记录（被测试 / 构建捕获，共 2 例）
